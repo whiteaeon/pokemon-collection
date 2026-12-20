@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Collection: UI sketches</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Sora:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.45 "DM Sans", system-ui, sans-serif; background: #eceef3; color: #1d2030; padding: 24px 10px 60px; }
+  .page { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 22px; }
+  .lead { color: #5d6478; margin: 6px 0 30px; }
+  .dir { margin-bottom: 48px; }
+  .dir > h2 { font-size: 18px; }
+  .dir > p { color: #5d6478; margin: 4px 0 16px; }
+  .phones { display: flex; gap: 12px; flex-wrap: wrap; }
+  figure figcaption { font-size: 12px; color: #5d6478; text-align: center; margin-top: 8px; }
+
+  /* A phone, shared by all three directions; each direction sets the variables and adds its own touches. */
+  .phone {
+    position: relative; width: 300px; height: 676px; overflow: hidden;
+    border: 9px solid #15161d; border-radius: 40px; box-shadow: 0 20px 40px rgba(20, 22, 40, .2);
+    background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 13px; line-height: 1.3;
+  }
+  .screen { height: 100%; padding: 0 12px 80px; display: flex; flex-direction: column; gap: 10px; }
+  .bar { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; margin: 0 -12px; padding: 0 14px; }
+  .bar b { flex: 1; font-size: 16px; }
+  .ic { width: 20px; height: 20px; fill: currentColor; flex: none; }
+  small { display: block; font-size: 11px; color: var(--muted); }
+  h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-top: 2px; }
+  h3 small { font-weight: 500; }
+  .grow { flex: 1; min-width: 0; }
+  .panel { padding: 12px; border-radius: var(--r); background: var(--panel); }
+  .trainer { display: flex; align-items: center; gap: 12px; }
+  .trainer b { font-size: 16px; }
+  .avatar { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 20px; font-weight: 800; }
+  .xp { height: 8px; margin: 5px 0 4px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .xp i { display: block; height: 100%; border-radius: 99px; background: var(--good); }
+  .value { position: relative; }
+  .big { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  .up { font-size: 12px; font-weight: 700; color: var(--good-ink); }
+  .spark { display: block; width: 100%; height: 40px; margin-top: 6px; }
+  .spark polyline { fill: none; stroke: var(--line-c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .sets { display: flex; gap: 8px; }
+  .set { flex: 1; min-width: 0; padding: 8px; border-radius: calc(var(--r) - 4px); background: var(--panel); }
+  .set img { display: block; width: 100%; height: 32px; object-fit: contain; margin-bottom: 4px; }
+  .set b { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set .xp { height: 6px; margin: 4px 0 2px; }
+  .badges { display: flex; gap: 8px; }
+  .badges i { flex: 1; aspect-ratio: 1; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); background: var(--track); }
+  .badges .b1 { background: linear-gradient(135deg, #ffe37a, #f2a600); }
+  .badges .b2 { background: linear-gradient(135deg, #8fe3ff, #2f7fe8); }
+  .badges .b3 { background: linear-gradient(135deg, #ffa8c8, #d4407f); }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; height: 68px; padding: 0 6px 8px; background: var(--tabs); }
+  .tabs a { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 10px; font-weight: 600; color: var(--muted); }
+  .tabs a.on { color: var(--accent-ink); }
+  .tabs .pack { flex: none; display: grid; place-items: center; width: 54px; height: 54px; margin: 0 4px; border-radius: 50%; transform: translateY(-12px); }
+  .tabs .pack span { display: none; }
+  .tabs .pack .ic { width: 26px; height: 26px; }
+
+  /* Set screen */
+  .sethead { display: flex; align-items: center; gap: 10px; }
+  .sethead img { width: 84px; height: 44px; object-fit: contain; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .seg { display: flex; border-radius: 99px; overflow: hidden; background: var(--panel); }
+  .seg a { padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .seg a.on { background: var(--accent); color: var(--on-accent); }
+  .btn { margin-left: auto; display: flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; }
+  .btn .ic { width: 15px; height: 15px; }
+  .binder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 10px; border-radius: var(--r); background: var(--page); }
+  .pocket { position: relative; aspect-ratio: 245 / 337; border-radius: 6px; background: var(--slot); }
+  .pocket img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+  .pocket.miss img { filter: grayscale(1); opacity: .28; }
+  .pocket em { position: absolute; top: -5px; right: -5px; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 800; font-style: normal; background: var(--accent); color: var(--on-accent); }
+  .dots { text-align: center; font-size: 11px; color: var(--muted); }
+
+  /* A: Pokédex. Red device, thick outlines, chunky buttons with a hard shadow. */
+  .a { --font: "Baloo 2", system-ui, sans-serif; --bg: #f6f2e9; --ink: #23232e; --muted: #6c6a75; --panel: #fff; --r: 16px;
+       --accent: #ffcb05; --on-accent: #23232e; --accent-ink: #d42a1c; --track: #e7e2d6; --good: #2fb866; --good-ink: #1c8a49;
+       --line-c: #3b6cf0; --tabs: #fff; --page: #fff; --slot: #efeadf; }
+  .a .panel, .a .set, .a .btn, .a .seg, .a .binder { border: 2.5px solid #23232e; box-shadow: 0 4px 0 #23232e; }
+  .a .bar { height: 64px; gap: 6px; background: #e3350d; color: #fff; border-bottom: 5px solid #a8200a; }
+  .a .bar b { font-size: 15px; white-space: nowrap; }
+  .a .lens { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2.5px #23232e;
+             background: radial-gradient(circle at 35% 30%, #fff 0 9%, #a8e7ff 10% 25%, #2a9df4 55%, #1260c0); }
+  .a .lights i { display: inline-block; width: 9px; height: 9px; margin-right: 3px; border-radius: 50%; border: 1.5px solid #23232e; background: #ff7468; }
+  .a .lights i:nth-child(2) { background: #ffcb05; }
+  .a .lights i:nth-child(3) { background: #5fd07f; }
+  .a .xp { height: 12px; border: 2px solid #23232e; }
+  .a .set .xp { height: 9px; }
+  .a .tabs { border-top: 2.5px solid #23232e; }
+  .a .tabs .pack { background: #e3350d; color: #fff; border: 2.5px solid #23232e; box-shadow: 0 4px 0 #23232e; }
+  .a .pocket.miss { border: 2px dashed #b9b2a3; }
+
+  /* B: Night arena. Dark, glassy panels, holo-foil edges, glow. */
+  .b { --font: "Sora", system-ui, sans-serif; --ink: #f2f3ff; --muted: #a5a9cc; --panel: rgba(255, 255, 255, .08); --r: 22px;
+       --bg: radial-gradient(120% 55% at 85% -10%, #4b2bbf 0%, transparent 60%), radial-gradient(90% 45% at 0% 35%, #0f5fa8 0%, transparent 60%), #0c0d1f;
+       --accent: #ffd84d; --on-accent: #1a1430; --accent-ink: #ffd84d; --track: rgba(255, 255, 255, .14);
+       --good: linear-gradient(90deg, #4de1ff, #9b7bff, #ff7ad9); --good-ink: #5cf0a8; --line-c: #4de1ff; --tabs: transparent;
+       --page: rgba(255, 255, 255, .06); --slot: rgba(255, 255, 255, .06); }
+  .b .panel, .b .set, .b .binder { border: 1px solid rgba(255, 255, 255, .14); }
+  .b .trainer { border: 1.5px solid transparent; background: linear-gradient(#1a1840, #1a1840) padding-box, linear-gradient(120deg, #4de1ff, #9b7bff, #ff7ad9, #ffd84d) border-box; }
+  .b .avatar { padding: 4px; background: conic-gradient(#ffd84d 62%, rgba(255, 255, 255, .16) 0); }
+  .b .avatar span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #1a1840; color: #fff; }
+  .b .big { text-shadow: 0 0 18px rgba(77, 225, 255, .5); }
+  .b .spark polyline { filter: drop-shadow(0 0 5px #4de1ff); }
+  .b .tabs { left: 10px; right: 10px; bottom: 10px; height: 60px; padding: 0 6px; border-radius: 24px; background: rgba(22, 22, 52, .9); border: 1px solid rgba(255, 255, 255, .14); }
+  .b .tabs .pack { color: #1a1430; background: linear-gradient(135deg, #4de1ff, #9b7bff 45%, #ff7ad9 75%, #ffd84d); box-shadow: 0 0 22px rgba(155, 123, 255, .8); }
+  .b .seg { border: 1px solid rgba(255, 255, 255, .14); }
+  .b .pocket:not(.miss) { box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+  .b .pocket.holo::after { content: ""; position: absolute; inset: 0; border-radius: 6px; mix-blend-mode: color-dodge; opacity: .55;
+                           background: linear-gradient(115deg, transparent 20%, #4de1ff 38%, #ff7ad9 50%, #ffd84d 62%, transparent 80%); }
+  .b .pocket.miss { border: 1px dashed rgba(255, 255, 255, .22); }
+
+  /* C: Collector's album. Paper, serif headings, cards as the hero, soft type colours. */
+  .c { --font: "DM Sans", system-ui, sans-serif; --bg: #faf7f2; --ink: #26231f; --muted: #857f76; --panel: #fff; --r: 18px;
+       --accent: #26231f; --on-accent: #faf7f2; --accent-ink: #26231f; --track: #ece7df; --good: #26231f; --good-ink: #2f8f5b;
+       --line-c: #26231f; --tabs: #faf7f2; --page: #efe7da; --slot: #e6ddcd; }
+  .c .panel, .c .set { box-shadow: 0 1px 2px rgba(60, 50, 30, .06), 0 8px 24px rgba(60, 50, 30, .08); }
+  .c .bar b, .c .big, .c h3, .c .trainer b { font-family: "Fraunces", serif; font-weight: 700; }
+  .c .bar b { font-size: 20px; }
+  .c .trainer { background: #ffe7d9; box-shadow: none; }
+  .c .avatar { background: #f26b3a; color: #fff; }
+  .c .xp { height: 4px; }
+  .c .set:nth-child(1) { background: #ffe7d9; }
+  .c .set:nth-child(2) { background: #dcecff; }
+  .c .set:nth-child(3) { background: #e3f2df; }
+  .c .set { box-shadow: none; }
+  .c .big { font-size: 26px; }
+  .c .fan { position: absolute; right: 10px; top: 8px; width: 96px; height: 76px; }
+  .c .fan img { position: absolute; bottom: 0; width: 48px; border-radius: 4px; box-shadow: 0 6px 14px rgba(60, 50, 30, .25); }
+  .c .fan img:nth-child(1) { left: 0; transform: rotate(-12deg); }
+  .c .fan img:nth-child(2) { left: 24px; bottom: 5px; }
+  .c .fan img:nth-child(3) { left: 48px; transform: rotate(12deg); }
+  .c .tabs { border-top: 1px solid #e6e0d6; }
+  .c .tabs .pack { border: 1.5px solid #26231f; color: #26231f; transform: none; width: 46px; height: 46px; }
+  .c .binder { box-shadow: inset 0 0 0 1px #e0d6c4; }
+  .c .pocket:not(.miss) img { box-shadow: 0 3px 8px rgba(60, 50, 30, .22); }
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></symbol>
+  <symbol id="i-sets" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-pack" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-wish" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></symbol>
+  <symbol id="i-trainer" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-8 8c0-3.3 3.6-6 8-6s8 2.7 8 6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5l1.5 1.5L10.5 12l5.5 5.5-1.5 1.5-7-7z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-6 6v4l-2 3v1h16v-1l-2-3V9a6 6 0 00-6-6zm-2 16a2 2 0 004 0z"/></symbol>
+</svg>
+
+<div class="page">
+  <h1>Three directions for the new look</h1>
+  <p class="lead">Each one shows the same two screens: the new Home (rank, value, sets in progress, badges) and a set as binder pages. All three use the same five tabs, with pack opening as the big button in the middle.</p>
+
+  <section class="dir">
+    <h2>A · Pokédex</h2>
+    <p>Bright and toy-like. A red device header with the lens, thick outlines, chunky buttons you want to press.</p>
+    <div class="phones" data-dir="a"></div>
+  </section>
+
+  <section class="dir">
+    <h2>B · Night arena</h2>
+    <p>Dark and glossy, like a modern mobile game. Glass panels, holo-foil edges, glowing numbers; card art pops against the dark.</p>
+    <div class="phones" data-dir="b"></div>
+  </section>
+
+  <section class="dir">
+    <h2>C · Collector's album</h2>
+    <p>Calm and card-first. Paper tones, serif headings, soft type colours; the cards are the decoration.</p>
+    <div class="phones" data-dir="c"></div>
+  </section>
+</div>
+
+<script>
+  const IMG = 'https://assets.tcgdex.net/en';
+  const card = path => `<img src="${IMG}/${path}/low.webp" alt="">`;
+  const logo = path => `<img src="${IMG}/${path}/logo.webp" alt="">`;
+  const icon = name => `<svg class="ic"><use href="#i-${name}"/></svg>`;
+  const tabs = on => `<nav class="tabs">${[['home', 'Home'], ['sets', 'Sets'], ['pack', 'Pack'], ['wish', 'Wishlist'], ['trainer', 'Trainer']]
+    .map(([id, label]) => `<a class="${id === 'pack' ? 'pack' : id === on ? 'on' : ''}">${icon(id)}<span>${label}</span></a>`).join('')}</nav>`;
+
+  const home = dir => `<figure><div class="phone ${dir}"><div class="screen">
+    <header class="bar">${dir === 'a' ? '<span class="lens"></span><span class="lights"><i></i><i></i><i></i></span>' : ''}
+      <b>${dir === 'c' ? 'Your collection' : 'Pokémon Collection'}</b>${icon('bell')}</header>
+    <section class="panel trainer">
+      <div class="avatar"><span>N</span></div>
+      <div class="grow"><small>Rank 4 of 7</small><b>Ace Trainer</b>
+        <div class="xp"><i style="width:62%"></i></div><small>1,840 XP · 660 to Gym Leader</small></div>
+    </section>
+    <section class="panel value">
+      <small>Collection value</small>
+      <div class="big">$1,162.61</div>
+      <span class="up">▲ $12.40 today</span>
+      ${dir === 'c' ? `<div class="fan">${card('sm/sm9/14')}${card('sv/sv03.5/199')}${card('swsh/swsh9/154')}</div>` : ''}
+      <svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"><polyline points="0,32 22,30 44,33 66,24 88,26 110,18 132,21 154,12 176,14 200,6"/></svg>
+    </section>
+    <h3>Keep collecting <small>3 sets</small></h3>
+    <div class="sets">
+      <div class="set">${logo('sv/sv03.5')}<b>151</b><div class="xp"><i style="width:62%"></i></div><small>62%</small></div>
+      <div class="set">${logo('swsh/swsh9')}<b>Brilliant Stars</b><div class="xp"><i style="width:18%"></i></div><small>18%</small></div>
+      <div class="set">${logo('sm/sm9')}<b>Team Up</b><div class="xp"><i style="width:4%"></i></div><small>4%</small></div>
+    </div>
+    <h3>Badges <small>3 of 12</small></h3>
+    <div class="badges"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i></i><i></i></div>
+  </div>${tabs('home')}</div><figcaption>Home</figcaption></figure>`;
+
+  // The first nine cards of 151; some missing, one wishlisted, one with a spare, one holo.
+  const pockets = [['001'], ['002', 'miss'], ['003', 'holo'], ['004', '', '×2'], ['005', 'miss', '★'], ['006', 'holo'], ['007'], ['008', 'miss'], ['009', 'holo']];
+  const set = dir => `<figure><div class="phone ${dir}"><div class="screen">
+    <header class="bar">${dir === 'a' ? '<span class="lens"></span>' : icon('back')}<b>151</b>${icon('wish')}</header>
+    <section class="panel sethead">${logo('sv/sv03.5')}
+      <div class="grow"><b>128 / 207 cards</b><div class="xp"><i style="width:62%"></i></div><small>62% · $412.80</small></div></section>
+    <div class="row"><div class="seg"><a class="on">Binder</a><a>Grid</a></div><a class="btn">${icon('pack')}Open a pack</a></div>
+    <div class="binder">${pockets.map(([n, cls = '', tag]) => `<div class="pocket ${cls}">${card('sv/sv03.5/' + n)}${tag ? `<em>${tag}</em>` : ''}</div>`).join('')}</div>
+    <div class="dots">Page 1 of 23 · swipe to turn</div>
+  </div>${tabs('sets')}</div><figcaption>A set, as binder pages</figcaption></figure>`;
+
+  for (const box of document.querySelectorAll('.phones')) box.innerHTML = home(box.dataset.dir) + set(box.dataset.dir);
+</script>
+</body>
+</html>

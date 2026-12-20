@@ -1,0 +1,381 @@
+/* The look: "Pokédex". A red device header, thick ink outlines, hard shadows, chunky buttons.
+   This file is the shared design system: tokens, the app shell, and every component that more
+   than one screen uses. Each tab's own styles live next to its script (home.css, trainer.css...).
+   Every colour is a variable, so light and dark share one set of rules. */
+:root {
+  --bg: #f6f2e9;      /* page */
+  --panel: #fff;      /* cards, tiles, inputs */
+  --ink: #23232e;     /* text */
+  --muted: #6c6a75;   /* secondary text */
+  --edge: #23232e;    /* outlines and hard shadows */
+  --soft: #e7e2d6;    /* meter tracks, placeholders, quiet dividers */
+  --red: #e3350d;
+  --red-dark: #a8200a;
+  --yellow: #ffcb05;
+  --on-yellow: #23232e;
+  --blue: #2f62e6;    /* links */
+  --have: #2fb866;    /* owned */
+  --on-have: #10131a;
+  --gain: #1c8a49;    /* price went up (text) */
+  --loss: #c5311f;    /* price went down (text) */
+  --bar: #257de0;     /* chart marks */
+  --done: color-mix(in srgb, var(--yellow) 22%, var(--panel)); /* something finished or earned */
+  --tint-s: 90%;      /* saturation / lightness of the per-series tints */
+  --tint-l: 93%;
+  --r: 16px;
+  --line: 2.5px solid var(--edge);
+  --shadow: 0 4px 0 var(--edge);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #171823;
+  --panel: #262839;
+  --ink: #f4f1ea;
+  --muted: #a9acc2;
+  --edge: #07080d;
+  --soft: #3a3d54;
+  --red: #d63a1a;
+  --red-dark: #8f1d09;
+  --blue: #8ea8ff;
+  --have: #35c474;
+  --gain: #46d38a;
+  --loss: #ff7b69;
+  --bar: #338ced;
+  --done: color-mix(in srgb, var(--yellow) 12%, var(--panel)); /* less, or grey text on it gets hard to read */
+  --tint-s: 45%;
+  --tint-l: 24%;
+  color-scheme: dark;
+}
+/* Energy types: tiles, the big card view and the "value by type" bars are tinted with these. */
+[data-type="Grass"] { --type: #4caf50; }
+[data-type="Fire"] { --type: #f4511e; }
+[data-type="Water"] { --type: #2f9be8; }
+[data-type="Lightning"] { --type: #f2b90f; }
+[data-type="Psychic"] { --type: #a455c9; }
+[data-type="Fighting"] { --type: #c8642c; }
+[data-type="Darkness"] { --type: #4a5a68; }
+[data-type="Metal"] { --type: #8a9aa8; }
+[data-type="Fairy"] { --type: #e86aa6; }
+[data-type="Dragon"] { --type: #b8962e; }
+[data-type="Colorless"] { --type: #a9a9b3; }
+/* The light ones take dark text. */
+[data-type="Lightning"], [data-type="Metal"], [data-type="Colorless"] { --on-type: #23232e; --type-shadow: none; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 500 15px/1.35 "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent; /* iPhone: the buttons' own press shows, not a grey box */
+}
+[hidden] { display: none !important; }
+a { color: var(--blue); }
+/* iPhone: holding a finger on a link or a picture doesn't pop up the browser's save/share menu. */
+a, img { -webkit-touch-callout: none; }
+b, strong { font-weight: 800; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
+h2 { margin: 22px 0 10px; font-size: 16px; font-weight: 800; }
+.meta { font-size: 12px; color: var(--muted); }
+.status { color: var(--muted); }
+.grow { flex: 1; min-width: 0; }
+.up { color: var(--gain); font-weight: 800; }
+.down { color: var(--loss); font-weight: 800; }
+
+/* ---------- Shell ---------- */
+/* The env(safe-area-inset-*) paddings keep things clear of an iPhone's clock, notch and home bar
+   (the header runs up under the clock in the home-screen app). They are 0 anywhere else. */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  background: var(--red); color: #fff; border-bottom: 5px solid var(--red-dark);
+}
+/* Pulled down past the top (iOS bounces), the header stretches up rather than showing the page under the clock. */
+.top::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--red); }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; color: #fff; text-decoration: none; }
+.brand b { font-size: 17px; line-height: 1.05; } /* wraps onto two lines on a narrow phone */
+.lens {
+  flex: none; width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 0 0 0 2.5px #23232e;
+  background: radial-gradient(circle at 35% 30%, #fff 0 9%, #a8e7ff 10% 25%, #2a9df4 55%, #1260c0);
+}
+.lights { flex: none; display: flex; gap: 3px; }
+.lights i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #23232e; background: #ff7468; }
+.lights i:nth-child(2) { background: #ffcb05; }
+.lights i:nth-child(3) { background: #5fd07f; }
+.top .iconbtn { margin-left: auto; background: rgba(255, 255, 255, .18); border-color: transparent; box-shadow: none; color: #fff; }
+.portfolio { flex: none; text-align: right; font-size: 12px; line-height: 1.2; color: #fff; text-decoration: none; }
+.portfolio b { display: block; font-size: 18px; color: var(--yellow); }
+
+main {
+  max-width: 1100px; margin: 0 auto;
+  padding: 16px max(14px, env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+/* The tab bar: a full-width bar on a phone, a floating dock on a wide screen. */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--panel); border-top: var(--line);
+}
+.tabs a {
+  flex: 1; display: grid; justify-items: center; gap: 1px; padding: 4px 0;
+  color: var(--muted); font-size: 11px; font-weight: 700; text-decoration: none;
+}
+.tabs a.on { color: var(--red); }
+.tabs svg { width: 24px; height: 24px; fill: currentColor; }
+.tabs .pack {
+  flex: none; display: grid; place-items: center; width: 58px; height: 58px; margin: -22px 6px 0; padding: 0;
+  border: var(--line); border-radius: 50%; box-shadow: var(--shadow); background: var(--red); color: #fff;
+}
+.tabs .pack:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.tabs .pack svg { width: 30px; height: 30px; }
+@media (min-width: 700px) {
+  .tabs {
+    left: 50%; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); width: 500px; transform: translateX(-50%);
+    padding: 6px; border: var(--line); border-radius: 24px; box-shadow: var(--shadow);
+  }
+}
+
+/* ---------- Building blocks ---------- */
+.panel { padding: 14px; border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); background: var(--panel); }
+a.panel { display: block; color: inherit; text-decoration: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 16px; border: var(--line); border-radius: 99px; box-shadow: var(--shadow);
+  background: var(--yellow); color: var(--on-yellow); font-weight: 800; text-decoration: none; white-space: nowrap;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.btn.red { background: var(--red); color: #fff; }
+.btn.ghost { background: var(--panel); color: var(--ink); }
+.btn.small { padding: 4px 12px; font-size: 13px; box-shadow: 0 3px 0 var(--edge); }
+.btn:disabled { opacity: .5; cursor: default; }
+.iconbtn {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: var(--line); border-radius: 50%; background: var(--panel); color: var(--ink);
+}
+.iconbtn svg { width: 20px; height: 20px; fill: currentColor; }
+
+.chip {
+  display: inline-block; padding: 1px 9px; border: 2px solid var(--edge); border-radius: 99px;
+  background: var(--panel); font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.chip.hot { background: var(--yellow); color: var(--on-yellow); }
+.chip.type { background: var(--type, var(--panel)); color: var(--on-type, #fff); text-shadow: var(--type-shadow, 0 1px 0 rgba(0, 0, 0, .35)); }
+
+/* A segmented switch: one of a few options is on. */
+.seg { display: flex; overflow: hidden; border: var(--line); border-radius: 99px; box-shadow: var(--shadow); background: var(--panel); }
+.seg button { padding: 8px 14px; border: 0; background: none; font-weight: 700; white-space: nowrap; }
+.seg button.on { background: var(--yellow); color: var(--on-yellow); }
+
+.search, select {
+  padding: 9px 14px; border: var(--line); border-radius: 14px;
+  font-size: 16px; background: var(--panel); color: var(--ink);
+}
+.search { width: 100%; }
+.search::placeholder { color: var(--muted); }
+
+/* A progress bar: <div class="meter"><i style="width: 62%"></i></div> */
+.meter { height: 12px; border: 2px solid var(--edge); border-radius: 99px; background: var(--soft); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--have); }
+.meter.thin { height: 9px; }
+
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.stat {
+  flex: 1; min-width: 100px; padding: 8px 14px;
+  border: var(--line); border-radius: 14px; box-shadow: var(--shadow); background: var(--panel);
+  font-size: 12px; color: var(--muted);
+}
+.stat b { display: block; font-size: 19px; color: var(--ink); }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 24px; }
+
+/* A list row: picture, a growing middle with a name and a .meta line, something on the right. */
+.row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px; padding: 6px 12px; border: var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--edge);
+  background: var(--panel); color: inherit; text-decoration: none; font-size: 14px;
+}
+.row img { flex: none; width: 34px; aspect-ratio: 245 / 337; object-fit: cover; border-radius: 3px; }
+.row .grow { display: flex; flex-direction: column; }
+
+/* Ranked bars: label above, value at the tip. */
+.bars {
+  display: grid; gap: 10px; padding: 12px 14px;
+  border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); background: var(--panel); font-size: 13px;
+}
+.track { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.track span { height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--type, var(--bar)); }
+
+/* A badge's medal (badgeIcon in game.js): coloured once earned, a dashed grey outline until then. */
+.medal { flex: none; width: 56px; height: 56px; overflow: visible; }
+.medal path { fill: var(--c); stroke: var(--edge); stroke-width: 2.5; stroke-linejoin: round; }
+.medal text {
+  font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: central;
+  fill: #fff; stroke: rgba(0, 0, 0, .4); stroke-width: 2.5px; paint-order: stroke;
+}
+.medal.locked path { fill: var(--soft); stroke: var(--muted); stroke-dasharray: 4 3; }
+.medal.locked text { fill: var(--muted); stroke: none; }
+
+/* An empty page: a headline, a line of help, a button. */
+.empty { max-width: 420px; margin: 40px auto; text-align: center; }
+.empty h1 { margin-bottom: 6px; }
+.empty p { margin: 0 0 16px; color: var(--muted); }
+
+/* ---------- Pop-ups ---------- */
+dialog {
+  width: min(520px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px;
+  border: var(--line); border-radius: 22px; box-shadow: 0 6px 0 var(--edge);
+  background: var(--bg); color: var(--ink);
+}
+dialog::backdrop { background: rgba(16, 16, 26, .7); }
+dialog .close { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 20px; font-weight: 800; }
+
+#toasts {
+  inset: auto 0 calc(96px + env(safe-area-inset-bottom)) 0; margin: 0 auto; padding: 0; border: 0;
+  width: max-content; max-width: calc(100vw - 24px); background: none; overflow: visible;
+  pointer-events: none; /* never in the way of a tap on the pop-up under it */
+}
+#toasts div {
+  margin-top: 8px; padding: 8px 16px; border: var(--line); border-radius: 99px; box-shadow: var(--shadow);
+  background: var(--yellow); color: var(--on-yellow); font-weight: 800; text-align: center;
+  animation: toast-in .25s ease-out;
+}
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
+
+/* ---------- Sets tab: the list of sets ---------- */
+.series { margin-top: 12px; }
+.series summary {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px; border: var(--line); border-radius: var(--r); box-shadow: var(--shadow);
+  background: linear-gradient(90deg, hsl(var(--h) var(--tint-s) var(--tint-l)), var(--panel) 55%);
+  cursor: pointer; list-style: none;
+}
+.series summary::-webkit-details-marker { display: none; }
+.series summary::after {
+  content: "›"; margin-left: auto;
+  font-size: 26px; font-weight: 800; line-height: 1; transition: transform .15s;
+}
+.series[open] summary::after { transform: rotate(90deg); }
+.series summary img { width: 84px; height: 36px; object-fit: contain; }
+.series .sname { font-size: 16px; }
+.series .sets { margin: 14px 0 22px; }
+.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 50% - 7px), 1fr)); gap: 14px; }
+.set {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px; border: var(--line); border-radius: var(--r); box-shadow: var(--shadow);
+  background: var(--panel); color: inherit; text-decoration: none;
+  transition: transform .12s;
+}
+.set:hover { transform: translateY(-3px); }
+.set:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.set img, .set .nologo {
+  height: 64px; width: 100%; margin-bottom: 4px; padding: 6px; border-radius: 10px;
+  background: hsl(var(--h) var(--tint-s) var(--tint-l));
+}
+.set img { object-fit: contain; }
+.set .nologo { display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; }
+.set .meter { margin-top: 4px; }
+.set.done { background: var(--done); }
+.sname { font-weight: 800; font-size: 14px; line-height: 1.2; }
+.mine { font-size: 12px; font-weight: 800; color: var(--gain); }
+
+/* ---------- Sets tab: one set ---------- */
+.back { display: inline-block; padding: 8px 0; font-weight: 800; text-decoration: none; }
+.sethead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 8px 0 14px; }
+.sethead img { height: 64px; max-width: 190px; object-fit: contain; }
+.sethead .grow { min-width: 140px; }
+#bar { margin-bottom: 4px; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 8px; }
+.toolbar .search { flex: 1; min-width: 180px; }
+.toolbar select { flex: 1; min-width: 140px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 50% - 7px), 1fr)); gap: 14px; margin-top: 12px; }
+.card {
+  position: relative; display: flex; flex-direction: column; gap: 4px;
+  padding: 8px; border: var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--type, var(--panel)) 22%, var(--panel)), var(--panel) 55%);
+}
+.card.have { border-color: var(--have); box-shadow: 0 4px 0 var(--have); }
+.pic { position: relative; cursor: zoom-in; }
+.card img, .card .noimg { display: block; width: 100%; aspect-ratio: 245 / 337; border-radius: 7px; background: var(--soft); }
+.card img { object-fit: cover; transition: filter .4s, opacity .4s; }
+.card .noimg { display: grid; place-items: center; padding: 8px; text-align: center; color: var(--muted); font-size: 12px; }
+.card:not(.have) img { filter: grayscale(1); opacity: .45; }
+/* The wishlist star: only on cards I don't own. */
+.star {
+  position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 2px solid var(--edge); border-radius: 50%; background: var(--panel); color: var(--muted); font-size: 16px; line-height: 1;
+}
+.star::before { content: "☆"; }
+.star::after { content: ""; position: absolute; inset: -6px; } /* a bigger target than it looks */
+.star.on { background: var(--yellow); color: var(--on-yellow); }
+.star.on::before { content: "★"; }
+.card.have .star { display: none; }
+#found .more { display: flex; margin: 18px auto 0; } /* "Show 60 older" under the card search */
+/* The link to a card's set (search results, the wishlist) is one thin line: give a finger more of it. */
+.card a.meta { position: relative; }
+.card a.meta::after { content: ""; position: absolute; inset: -8px 0; }
+.cname { font-weight: 800; font-size: 13px; line-height: 1.2; }
+.num { color: var(--muted); font-weight: 500; }
+.variants { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 4px; }
+.variant {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  width: 100%; min-height: 36px; padding: 4px 10px;
+  border: 2px solid var(--edge); border-radius: 10px; box-shadow: 0 2px 0 var(--edge);
+  background: var(--panel); font-size: 13px; font-weight: 700;
+}
+.variant:active { transform: translateY(2px); box-shadow: none; }
+.variant .vname { text-align: left; }
+.variant .price { white-space: nowrap; }
+.variant.on { background: var(--have); color: var(--on-have); }
+.variant.on .vname::before { content: "✓\a0"; }
+
+/* A card I just got: the picture flips from grey to colour with a few sparkles. */
+.card.pop .pic { animation: card-flip .6s ease; }
+.card.pop img { animation: card-develop .6s; }
+.card.pop::after {
+  content: "✦"; position: absolute; top: 16%; left: 46%; z-index: 1; pointer-events: none;
+  font-size: 26px; color: var(--yellow);
+  text-shadow: -46px 34px 0 #fff, 44px 70px 0 var(--yellow), -30px 110px 0 var(--yellow), 38px -6px 0 #fff;
+  animation: card-sparkle .8s ease-out forwards;
+}
+@keyframes card-flip { 50% { transform: perspective(700px) rotateY(90deg); } 51% { transform: perspective(700px) rotateY(-90deg); } }
+@keyframes card-develop { 0%, 50% { filter: grayscale(1); opacity: .45; } 51%, 100% { filter: none; opacity: 1; } }
+@keyframes card-sparkle { 0% { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1.5) rotate(40deg); opacity: 0; } }
+
+/* Binder view: pages of nine pockets, turned sideways. Two pages show side by side on a wide
+   screen; a pocket shows only the picture (tap it to tick the card in the big view). */
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; font-weight: 700; }
+.pager .btn { width: 40px; padding: 5px 0; font-size: 22px; line-height: 1; }
+.cards.binder {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  max-width: 900px; margin: 12px auto 0; padding: 0 2px 8px;
+}
+.cards.binder::-webkit-scrollbar { display: none; }
+.page {
+  flex: 0 0 calc(50% - 7px); scroll-snap-align: start;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start;
+  padding: 12px; border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); background: var(--panel);
+}
+.page:nth-child(even of .page) { scroll-snap-align: none; }
+@media (max-width: 640px) {
+  .page { flex-basis: 100%; }
+  .page:nth-child(even of .page) { scroll-snap-align: start; }
+}
+.binder .card { padding: 0; border: 0; border-radius: 7px; box-shadow: none; background: none; }
+.binder .card > :not(.pic) { display: none; }
+.binder .card:not(.have) .pic { outline: 2px dashed var(--muted); outline-offset: -2px; border-radius: 7px; }
+.binder .card:not(.have) img { opacity: .28; }
+.binder .star { display: none; }
+.binder .star.on { display: grid; top: -6px; right: -6px; width: 24px; height: 24px; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

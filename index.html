@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3350d">
+<title>Pokémon Collection</title>
+<!-- Added to an iPhone's Home Screen it is an app of its own: this name and icon, full screen,
+     the red header running up under the clock (the CSS keeps clear of it with the safe-area insets). -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Collection">
+<script>
+  // Light or dark: my pick if I made one, else the device's. Set before the first paint.
+  document.documentElement.dataset.theme = localStorage.getItem('theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="cardview.css">
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="wishlist.css">
+<link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="packs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">
+    <span class="lens"></span>
+    <span class="lights"><i></i><i></i><i></i></span>
+    <b>Pokémon Collection</b>
+  </a>
+  <button class="iconbtn" id="theme" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2v16a8 8 0 010-16z" fill-rule="evenodd"/></svg>
+  </button>
+  <a class="portfolio" id="portfolio" href="#/portfolio"></a>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs">
+  <a href="#/"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg>Home</a>
+  <a href="#/sets"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Sets</a>
+  <button class="pack" id="packbtn" aria-label="Open a pack"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+  <a href="#/wishlist"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>Wishlist</a>
+  <a href="#/trainer"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-8 8c0-3.3 3.6-6 8-6s8 2.7 8 6z"/></svg>Trainer</a>
+</nav>
+
+<!-- Pop-ups; each is filled in by its own script. -->
+<dialog id="big"></dialog>
+<dialog id="pack"></dialog>
+<dialog id="party"></dialog>
+<div id="toasts" popover="manual"></div>
+
+<script src="app.js"></script>
+<script src="game.js"></script>
+<script src="home.js"></script>
+<script src="cardview.js"></script>
+<script src="portfolio.js"></script>
+<script src="wishlist.js"></script>
+<script src="trainer.js"></script>
+<script src="packs.js"></script>
+<script>
+  addEventListener('hashchange', route);
+  route();
+  renderPortfolio(); // the header numbers, whichever page the app opens on
+  if (sessionStorage.restored) { // the Trainer tab just put a backup back
+    toast(`Backup restored: ${sessionStorage.restored} ${plural(+sessionStorage.restored, 'card')}`);
+    sessionStorage.removeItem('restored');
+  }
+  checkAwards();
+  // It opens with no signal too (sw.js), and an app on the Home Screen asks to keep its data for good.
+  navigator.serviceWorker?.register('sw.js');
+  if (standalone) navigator.storage?.persist?.().catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The app icon: the header's blue lens and three lights on the device red. -->
+  <defs>
+    <radialGradient id="lens" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".12" stop-color="#fff"/>
+      <stop offset=".14" stop-color="#a8e7ff"/>
+      <stop offset=".33" stop-color="#a8e7ff"/>
+      <stop offset=".7" stop-color="#2a9df4"/>
+      <stop offset="1" stop-color="#1260c0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#e3350d"/>
+  <rect y="458" width="512" height="54" fill="#a8200a"/>
+  <circle cx="256" cy="266" r="168" fill="#23232e"/>
+  <circle cx="256" cy="266" r="154" fill="#fff"/>
+  <circle cx="256" cy="266" r="124" fill="url(#lens)"/>
+  <g stroke="#23232e" stroke-width="7">
+    <circle cx="186" cy="62" r="24" fill="#ff7468"/>
+    <circle cx="256" cy="62" r="24" fill="#ffcb05"/>
+    <circle cx="326" cy="62" r="24" fill="#5fd07f"/>
+  </g>
+</svg>

@@ -1,0 +1,64 @@
+/* The Portfolio page (portfolio.js). Everything here is scoped to its root, <section id="pf">. */
+
+#pf .title { margin: 6px 0 14px; }
+#pf .stat { min-width: min(150px, 50% - 5px); } /* two by two on a phone, one row on a desktop */
+@media (max-width: 699px) { #pf .stat { flex-basis: 40%; } } /* (not three and one on a phone held sideways) */
+#pf .stat:first-child { background: var(--yellow); } /* the headline: total value */
+#pf .stat:first-child, #pf .stat:first-child b { color: var(--on-yellow); }
+
+/* A heading with something on its right: the range switch, the net change. */
+#pf .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px; }
+#pf .head h2 { margin: 0; }
+#pf h3 { margin: 6px 0 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
+
+/* Value history: one line, a recessive grid, text in the text inks. A finger dragged sideways
+   reads the chart; up or down still scrolls the page. */
+#pf .chart { position: relative; height: 220px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+#pf .chart svg { display: block; }
+#pf .chart text { font-size: 11px; fill: var(--muted); }
+#pf .chart .tick { text-anchor: end; dominant-baseline: central; }
+#pf .chart .end, #pf .chart .now { text-anchor: end; }
+#pf .chart .now {
+  font-size: 13px; font-weight: 800; fill: var(--ink);
+  stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; /* legible where it crosses the line */
+}
+#pf .grid { stroke: var(--soft); }
+#pf .area { fill: var(--bar); opacity: .12; }
+#pf .line { fill: none; stroke: var(--bar); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#pf .chart circle { fill: var(--bar); stroke: var(--panel); stroke-width: 2; }
+#pf .cross line { stroke: var(--muted); }
+#pf .tip { position: absolute; top: 0; font-weight: 500; pointer-events: none; }
+/* While a day is being read off, its value shows instead of the latest one (the two would collide). */
+#pf .chart:not(.on) .cross, #pf .chart:not(.on) .tip, #pf .chart.on .now { display: none; }
+
+/* On the dark panel the type colours are a step lighter, or the Darkness bar all but disappears. */
+:root[data-theme="dark"] #pf [data-type] .track span { background: color-mix(in srgb, var(--type) 75%, var(--ink)); }
+
+/* Card rows are buttons here: a tap opens the card. */
+#pf button.row { width: 100%; text-align: left; transition: transform .12s; }
+@media (hover: hover) {
+  #pf button.row:hover { transform: translateY(-2px); }
+}
+#pf button.row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+#pf .thumb { flex: none; width: 34px; aspect-ratio: 245 / 337; border-radius: 3px; background: var(--soft); }
+#pf .thumb img { display: block; }
+#pf .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+#pf .total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 4px 14px; font-weight: 800; }
+#pf .copy { min-height: 36px; }
+
+/* Nothing owned yet: a little chart of my own drawing above the headline. */
+#pf .empty svg { width: 120px; margin-bottom: 10px; }
+#pf .empty path { fill: none; stroke: var(--bar); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+#pf .empty circle { fill: var(--yellow); stroke: var(--edge); stroke-width: 4; }
+
+/* Coming onto the page, the bars grow and the line draws itself. */
+#pf.fresh .track span { transform-origin: left; animation: pf-grow .5s ease-out; }
+#pf.fresh .line { stroke-dasharray: 1; animation: pf-draw .7s ease-out; }
+#pf.fresh .area, #pf.fresh .chart circle, #pf.fresh .now { animation: pf-fade .7s ease-in; }
+@keyframes pf-grow { from { transform: scaleX(0); } }
+@keyframes pf-draw { from { stroke-dashoffset: 1; } }
+@keyframes pf-fade { from { opacity: 0; } }
+
+@media (max-width: 640px) {
+  #pf .chart { height: 190px; }
+}

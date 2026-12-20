@@ -1,0 +1,39 @@
+/* The Wishlist tab. The tiles, stats and buttons are the shared components (style.css);
+   this adds the price lines on a tile, the "Price drop" sticker and the empty page's picture. */
+
+/* None of these cards are mine, but they are the ones I came to look at: pictures in full colour. */
+#wishlist .card:not(.have) img { filter: none; opacity: 1; }
+
+/* A box is at least as wide as its number ("▼ $1,234.56" stays in one piece, inside the box):
+   on a phone the third box moves to a row of its own when the numbers get long. */
+#wishlist .stat { flex-basis: auto; }
+#wishlist .stat b { white-space: nowrap; }
+
+
+#wishlist .from, #wishlist .since { font-size: 12px; color: var(--muted); }
+#wishlist .from b { font-size: 16px; color: var(--ink); }
+#wishlist .since span { white-space: nowrap; } /* a narrow tile breaks between the amount and the date, not inside them */
+
+/* "Price drop": a sticker slapped on the tile's corner (the grid leaves room for it above the first row). */
+#wishlist .cards { margin-top: 18px; }
+#wishlist .chip.hot {
+  position: absolute; top: -10px; left: -8px; z-index: 1;
+  padding: 2px 10px; box-shadow: 0 2px 0 var(--edge); rotate: -6deg;
+}
+
+/* Opening the tab: the tiles rise in one after the other, then the stickers land. */
+#wishlist:not(.settled) .card { animation: wl-rise .3s ease-out backwards; }
+#wishlist:not(.settled) .card:nth-child(2) { animation-delay: .05s; }
+#wishlist:not(.settled) .card:nth-child(3) { animation-delay: .1s; }
+#wishlist:not(.settled) .card:nth-child(n + 4) { animation-delay: .15s; }
+#wishlist:not(.settled) .chip.hot { animation: wl-stick .3s .35s ease-out backwards; }
+@keyframes wl-rise { from { transform: translateY(12px); opacity: 0; } }
+@keyframes wl-stick { from { scale: 2; opacity: 0; } }
+
+/* The empty page: two empty card slots and the star that fills them. */
+#wishlist .empty svg { width: 120px; height: 120px; margin-bottom: 8px; }
+#wishlist .empty rect { fill: var(--soft); stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 5; }
+#wishlist .empty circle { fill: var(--yellow); stroke: var(--edge); stroke-width: 2.5; }
+#wishlist .empty path { fill: var(--on-yellow); }
+#wishlist .empty g { transform-box: fill-box; transform-origin: center; animation: wl-star .5s .15s ease-out backwards; }
+@keyframes wl-star { from { scale: 0; rotate: -90deg; } 70% { scale: 1.25; } }

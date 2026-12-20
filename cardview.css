@@ -1,0 +1,115 @@
+/* The big card view (cardview.js): the card on a stage where it tilts and shines, its details
+   below it on a phone and beside it on a wide screen. The dialog is tinted with the card's energy type. */
+#big {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--type, var(--bg)) 22%, var(--bg)), var(--bg) 75%);
+  touch-action: manipulation; /* quick taps on + or › are taps, not a double-tap zoom */
+}
+#big[open] { display: grid; gap: 14px; align-content: start; }
+
+/* ---------- The stage ---------- */
+/* The dialog opens with the focus here: not on the × (which would light up its focus ring), and
+   not on the details below (Safari would scroll down to them, hiding the × and the card's top). */
+#big .stage {
+  position: relative; overflow: hidden; display: grid; place-items: center; padding: 18px 0 22px; outline: none;
+  border: var(--line); border-radius: var(--r); perspective: 900px;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--type, var(--yellow)) 50%, transparent), transparent 70%),
+    radial-gradient(var(--soft) 1.5px, transparent 2px) 0 0 / 12px 12px,
+    var(--panel);
+}
+/* --x and --y (each -1..1) are written by the tilt loop in cardview.js. */
+#big .tilt {
+  --x: 0; --y: 0;
+  position: relative; overflow: hidden; width: min(250px, 100% - 92px); aspect-ratio: 245 / 337;
+  border-radius: 4.6% / 3.4%; background: var(--soft); box-shadow: 0 16px 20px -10px rgba(0, 0, 0, .6);
+  transform: rotateX(calc(var(--y) * -15deg)) rotateY(calc(var(--x) * 15deg)); will-change: transform;
+}
+#big:not(.gyro) .tilt { touch-action: none; } /* a finger tilts the card, unless the phone's own tilt does */
+/* A press lands on the card, not on its picture (which the browser would offer to save, or drag away). */
+#big .tilt img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter .4s, opacity .4s; }
+#big:not(.own) .tilt img { filter: grayscale(1); opacity: .45; }
+#big .blank { display: grid; place-items: center; height: 100%; padding: 16px; text-align: center; color: var(--muted); font-size: 18px; font-weight: 800; }
+#big img:not([hidden]) + .blank { display: none; }
+
+/* The shine: a white glare on any card I own, a rainbow foil under it on one I own as a holo.
+   Both slide with the tilt. */
+#big .holo, #big .glare { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; }
+#big .glare {
+  background: radial-gradient(circle at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%), rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 60%);
+  mix-blend-mode: overlay;
+}
+/* A rainbow seen through slits (a wide one, a thin one) in a grey sheet; the two slide past each
+   other. Under hard-light the grey leaves the picture as it is and the colours tint it, dark or light. */
+#big .holo {
+  background:
+    repeating-linear-gradient(125deg, #808080 0%, transparent 2.5%, #808080 5%, #808080 7%, transparent 7.8%, #808080 8.6%, #808080 10%),
+    repeating-linear-gradient(105deg, #ff5d7e 0%, #ffad52 6%, #f3ee5e 12%, #5fe584 18%, #52d2f0 24%, #6585ff 30%, #c264ff 36%, #ff64cc 42%, #ff5d7e 48%);
+  background-size: 300% 300%, 220% 220%;
+  background-position: calc(50% - var(--x) * 35%) calc(50% - var(--y) * 35%), calc(50% + var(--x) * 45%) calc(50% + var(--y) * 45%);
+  mix-blend-mode: hard-light;
+}
+#big.own .glare, #big.foil .holo { opacity: .5; }
+
+#big .nav { position: absolute; top: calc(50% - 18px); left: 5px; font-size: 22px; font-weight: 800; line-height: 1; }
+#big .nav + .nav { left: auto; right: 5px; }
+#big .hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); }
+#big.own .hint { display: none; }
+
+/* My first copy of the card: a ring pops and sparkles fly out over the picture. Both are
+   invisible except while they play. */
+#big .stage::before, #big .stage::after { position: absolute; top: 50%; left: 50%; z-index: 1; pointer-events: none; opacity: 0; }
+#big .stage::before { content: ""; width: 150px; height: 150px; margin: -75px; border: 8px solid var(--yellow); border-radius: 50%; }
+#big .stage::after {
+  content: "✦"; margin: -24px -19px; font-size: 44px; line-height: 48px; color: var(--yellow);
+  text-shadow: -84px -70px 0 #fff, 80px -92px 0 var(--yellow), -100px 40px 0 var(--yellow), 92px 58px 0 #fff,
+    -36px 116px 0 #fff, 26px -130px 0 #fff, 50px 124px 0 var(--yellow);
+  filter: drop-shadow(0 2px 0 var(--edge));
+}
+#big .burst::before { animation: cv-ring .6s ease-out; }
+#big .burst::after { animation: cv-burst .85s ease-out; }
+@keyframes cv-ring { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes cv-burst {
+  0% { transform: scale(.2); opacity: 0; }
+  30%, 60% { opacity: 1; }
+  100% { transform: scale(1.3) rotate(35deg); opacity: 0; }
+}
+
+/* ---------- The details ---------- */
+#big .info { display: grid; gap: 10px; align-content: start; min-width: 0; }
+#big .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+#big .tags a { min-width: 36px; padding: 9px 4px 9px 0; font-size: 14px; font-weight: 800; }
+#big .print {
+  display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px;
+  border: 2px solid var(--edge); border-radius: 14px; box-shadow: 0 3px 0 var(--edge); background: var(--panel);
+}
+#big .print.on { background: var(--have); color: var(--on-have); }
+#big .print.on .grow::before { content: "✓\a0"; }
+#big .step { display: flex; align-items: center; gap: 2px; }
+#big .step b { min-width: 30px; text-align: center; font-size: 17px; }
+#big .step button { font-size: 20px; font-weight: 800; line-height: 1; }
+#big .step button:disabled { opacity: .4; cursor: default; }
+#big .total { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px; color: var(--muted); }
+#big .total b { font-size: 19px; color: var(--ink); }
+
+@media (max-width: 799px) {
+  /* Hangs from the top (below an iPhone's clock), so ‹ › stay put while the details change height. */
+  #big { margin-top: calc(12px + env(safe-area-inset-top)); }
+  #big .close { top: 23px; right: 23px; } /* in the stage's corner, as far in as ‹ › */
+}
+@media (min-width: 800px) {
+  #big { width: min(880px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  #big[open] { grid-template-columns: 420px minmax(0, 1fr); gap: 20px; }
+  #big .tilt { width: min(340px, (100dvh - 120px) * 245 / 337); } /* a wide but low screen (a phone on its side) still fits the card */
+  #big .stage { align-self: start; } /* not stretched to the printings' height: it must fit, as it has the focus */
+  #big .info { padding-top: 4px; }
+  #big h1 { padding-right: 36px; } /* room for the × */
+}
+/* A phone on its side: the card is small anyway (the screen is low), so the stage gives way and
+   the printings keep room for one line each. */
+@media (min-width: 800px) and (max-height: 500px) {
+  #big[open] { grid-template-columns: minmax(0, 420px) minmax(340px, 1fr); }
+}
+/* A small phone on its side (one column): the card shrinks to fit the height. */
+@media (max-width: 799px) and (max-height: 500px) {
+  #big .tilt { width: min(250px, 100% - 92px, (100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 245 / 337); }
+}

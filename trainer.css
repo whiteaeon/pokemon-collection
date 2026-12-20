@@ -1,0 +1,136 @@
+/* The Trainer tab (#trainer) and the pop-up for a finished set (#party). */
+
+/* ---------- Rank ---------- */
+#trainer .hero {
+  display: grid; gap: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--yellow) 24%, var(--panel)), var(--panel) 130px);
+}
+#trainer .who { display: flex; align-items: center; gap: 14px; }
+/* The XP sits beside the rank's name, or under it when the two don't fit on a line. */
+#trainer .who .grow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+#trainer .who .meta { width: 100%; }
+#trainer .crest {
+  flex: none; display: grid; place-items: center; width: 64px; height: 64px;
+  border: var(--line); border-radius: 50%; box-shadow: var(--shadow);
+  background: var(--red); color: #fff; font-size: 32px; font-weight: 800; line-height: 1;
+  outline: 4px solid var(--yellow); outline-offset: -8px;
+}
+#trainer .hero h1 { flex: auto; font-size: 30px; }
+#trainer .hero p { margin: 0; }
+#trainer .xp {
+  padding: 2px 14px; border: var(--line); border-radius: 99px; box-shadow: var(--shadow);
+  background: var(--yellow); color: var(--on-yellow); font-weight: 700;
+}
+#trainer .xp b { font-size: 22px; }
+#trainer .hero .meter { height: 16px; }
+#trainer .fresh .hero .meter i { animation: tr-fill .7s ease-out; }
+@keyframes tr-fill { from { width: 0; } }
+
+/* The ladder of ranks: a column of rows on a phone, a row of steps on a wide screen.
+   Its rail is green as far as I have climbed (--climbed: 0 to 1). */
+#trainer .ladder { position: relative; display: grid; margin: 4px 0; padding: 0; list-style: none; }
+#trainer .ladder::before {
+  content: ""; position: absolute; left: 22px; top: 22px; bottom: 22px; width: 4px;
+  background: linear-gradient(var(--have) calc(var(--climbed) * 100%), var(--soft) 0);
+}
+#trainer .ladder li {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px 0 8px;
+  border: 2px solid transparent; border-radius: 12px; color: var(--muted);
+}
+#trainer .ladder b { flex: 1; }
+#trainer .node {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  border: 2px dashed var(--muted); border-radius: 50%; background: var(--panel); font-size: 13px; font-weight: 800;
+}
+#trainer .ladder .reached, #trainer .ladder .now { color: var(--ink); }
+#trainer .reached .node { border: 2px solid var(--edge); background: var(--have); color: var(--on-have); }
+#trainer .ladder .now { border-color: var(--edge); background: var(--done); }
+#trainer .now .node { border: 2px solid var(--edge); background: var(--yellow); color: var(--on-yellow); }
+@media (min-width: 760px) { /* from here every rank's name fits its step on one line */
+  #trainer .ladder { grid-template-columns: repeat(7, 1fr); }
+  #trainer .ladder::before {
+    left: calc(100% / 14); right: calc(100% / 14); top: 22px; bottom: auto; width: auto; height: 4px;
+    background: linear-gradient(90deg, var(--have) calc(var(--climbed) * 100%), var(--soft) 0);
+  }
+  #trainer .ladder li { flex-direction: column; gap: 2px; padding: 8px 4px; text-align: center; }
+  #trainer .ladder b { flex: none; }
+}
+
+/* ---------- Badges ---------- */
+#trainer h2 .chip { margin-left: 4px; vertical-align: 1px; }
+/* Two to a row even on the narrowest phone (320px), where 150px would leave one long column. */
+#trainer .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 50% - 6px), 1fr)); gap: 12px; }
+#trainer .badge {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 10px;
+  border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); background: var(--panel); text-align: center;
+}
+#trainer .badge.done { background: var(--done); }
+#trainer .fresh .done .medal { animation: tr-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+#trainer .badge b { line-height: 1.2; }
+#trainer .badge .meta { margin-bottom: 4px; }
+#trainer .badge .meter { width: 100%; margin-top: auto; }
+#trainer .badge .meter + .meta { margin: 0; font-weight: 700; }
+#trainer .badge .chip { margin-top: auto; }
+@keyframes tr-pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+
+/* ---------- Finished sets, backup ---------- */
+#trainer .finished { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 14px; }
+/* The logo sits in a box of its own size, so the names line up when a logo is missing. */
+#trainer .finished .logo {
+  flex: none; width: 84px; height: 50px; padding: 5px; border-radius: 10px;
+  background: hsl(var(--h) var(--tint-s) var(--tint-l));
+}
+#trainer .finished img { display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+#trainer .backup p { margin: 0 0 4px; }
+#trainer .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+#trainer .ask { scroll-margin-bottom: 100px; } /* scrolled into view clear of the tab bar */
+#trainer .ask:not(:empty) { margin-top: 16px; padding-top: 12px; border-top: 2px dashed var(--soft); }
+#trainer .error { color: var(--loss); font-weight: 700; }
+
+/* ---------- The party for a finished set ---------- */
+/* As near the middle as leaves room under it for three toasts (the badges that came with the set):
+   they stack up from the tab bar, and on a short screen they would cover its buttons. */
+#party { margin-top: max(12px, min(50dvh - 200px, 100dvh - 640px)); text-align: center; }
+#party h1 {
+  display: inline-block; margin: 4px 0 16px; padding: 4px 20px;
+  border: var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  background: var(--yellow); color: var(--on-yellow); font-size: 28px;
+  transform: rotate(-2deg); animation: tr-banner .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes tr-banner { from { transform: scale(.4) rotate(-14deg); opacity: 0; } }
+/* The logo on a fan of rays that swings to a stop. */
+#party .burst {
+  position: relative; display: grid; place-items: center; height: 130px; overflow: hidden;
+  border: var(--line); border-radius: var(--r); background: var(--panel);
+}
+#party .burst::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--yellow) 45%, var(--panel)) 0 12deg, transparent 12deg 24deg);
+  animation: tr-rays 2s ease-out;
+}
+@keyframes tr-rays { from { transform: rotate(-120deg); } }
+#party .burst:not(:has(img))::after { content: "★"; position: relative; font-size: 64px; line-height: 1; color: var(--red); }
+#party .burst img { position: relative; max-width: 72%; max-height: 96px; object-fit: contain; }
+#party .name { margin: 12px 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
+#party .stats { margin-bottom: 16px; }
+#party .actions { display: flex; gap: 10px; }
+#party .actions .btn { position: static; flex: 1; font-size: inherit; } /* not the corner × that .close is elsewhere */
+/* A phone on its side: a lower burst, so the buttons fit on the screen. */
+@media (max-height: 500px) {
+  #party .burst { height: 72px; }
+  #party .burst img { max-height: 60px; }
+}
+
+/* Confetti: thrown out from the middle of the screen, then falling, once. */
+#party .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#party .confetti i {
+  position: absolute; left: 50%; top: 40%; width: 9px; height: 15px; border-radius: 2px;
+  opacity: 0; animation: tr-confetti 2s;
+}
+#party .confetti i:nth-child(3n) { width: 11px; height: 11px; border-radius: 50%; }
+#party .confetti i:nth-child(4n) { width: 14px; height: 13px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+@keyframes tr-confetti {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
+  30% { opacity: 1; transform: translate(var(--x), var(--up)) rotate(calc(var(--spin) / 3)); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.25), 70vh) rotate(var(--spin)); }
+}
